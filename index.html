@@ -1,0 +1,12 @@
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MISPRINT. — Experimental Image Processing Lab</title>
+<link rel=stylesheet href=style.css>
+<header><strong>MISPRINT.</strong><button id=openFile>＋ Open Image</button><input hidden type=file id=file accept="image/jpeg,image/png,image/webp">
+<div class=row><button id=undo title=Undo>↶</button><button id=redo title=Redo>↷</button></div>
+<button id=book>Recipes ⌄</button><button class=blue id=randomize>⤨　Happy Accident</button><button id=save>Export　↓</button><button id=info title=About>ⓘ</button></header>
+<nav></nav>
+<main><section><div id=stage><div id=frame><div id=result></div><div id=original></div><div id=divider hidden><button aria-label="Comparison position" role=slider aria-valuemin=0 aria-valuemax=100>‹ ›</button></div></div></div>
+<footer><button id=fit>Fit</button><button id=less title="Zoom out">−</button><span id=scale></span><button id=more title="Zoom in">+</button><button id=compare>◧　Before / After</button><span id=status></span></footer></section>
+<aside><div id=tabs><button>Stack</button><button>Properties</button></div><article><h3>Effect Stack <small></small><button id=clear>Reset All</button></h3><div id=list></div></article>
+<article><h3>Properties<button id=reset>Reset</button></h3><div id=props></div></article></aside></main>
+<dialog><h3><span></span><button onclick="this.closest('dialog').close()" aria-label=Close>✕</button></h3><div id=body></div></dialog>
+<script src=engine.js></script><script src=app.js></script><script src=asset.js></script><script src=media.js></script></html>
