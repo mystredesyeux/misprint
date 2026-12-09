@@ -38,10 +38,33 @@ function change(index=state.index,edit=true){
 function apply(stack,seed=null){state.stack=copy(stack);state.seed=seed;modal.close();change(0,false)}
 $('#clear').onclick=()=>apply([])
 $('#randomize').onclick=()=>{const seed=crypto.getRandomValues(new Uint32Array(1))[0];apply(accident(seed),seed)}
-registry.forEach(([category,name],i)=>{
- const b=btn($('nav'),category,()=>{state.stack.push(layer(i));change(state.stack.length-1)},'Add '+name)
+const categoryButtons=registry.map(([category,name],i)=>{
+ const b=btn($('nav'),category,()=>openCategory(i),'Open '+name)
  b.prepend(add(document.createDocumentFragment(),'b','◐ ▦ ≋ ✳ ≫ ◉ ◒'.split(' ')[i]))
+ b.firstChild.setAttribute('aria-hidden','true')
+ return b
 })
+function selectLayer(index){
+ state.index=index
+ last.index=index
+ render()
+ tab(true)
+ listBox.children[index]?.scrollIntoView({block:'nearest'})
+}
+function openCategory(id){
+ const {stack,index}=state
+ if(stack[index]?.id===id){
+  tab(true)
+  return
+ }
+ const existing=stack.findIndex(entry=>entry.id===id)
+ if(existing>=0){
+  selectLayer(existing)
+  return
+ }
+ stack.push(layer(id))
+ change(stack.length-1)
+}
 function move(i,j){
  const s=state.stack;s.splice(j,0,s.splice(i,1)[0]);change(j,false)
 }
@@ -54,6 +77,17 @@ function menu(i){
  action('Delete',()=>{s.splice(i,1);change(i,false)})
 }
 function render(){
+ const currentCategory=state.stack[state.index]?.id
+ categoryButtons.forEach((button,i)=>{
+  if(i===currentCategory)button.setAttribute('aria-current','true')
+  else button.removeAttribute('aria-current')
+ })
+ const activeButton=categoryButtons[currentCategory]
+ if(activeButton){
+  const nav=$('nav'),bar=nav.getBoundingClientRect(),item=activeButton.getBoundingClientRect()
+  if(item.left<bar.left)nav.scrollLeft+=item.left-bar.left-6
+  if(item.right>bar.right)nav.scrollLeft+=item.right-bar.right+6
+ }
  buttons();listBox.replaceChildren();$('small').textContent=state.stack.length
  if(!state.stack.length)add(listBox,'p','Choose an effect above to begin.')
  state.stack.forEach((e,i)=>{
@@ -65,7 +99,7 @@ function render(){
  grip.onpointercancel=()=>row.style.opacity=''
  grip.onpointerup=a=>{row.style.opacity='';const j=document.elementFromPoint(a.clientX,a.clientY)?.closest('[data-index]')?.dataset.index;if(j!=null&&+j!==i)move(i,+j)}
  }
- const name=btn(row,registry[e.id][1],()=>{state.index=i;last.index=i;render();tab(true)})
+ const name=btn(row,registry[e.id][1],()=>selectLayer(i))
  if(!e.on)name.style.opacity='.45'
  btn(row,e.on?'◉':'○',()=>{e.on=!e.on;change(i,false)},e.on?'Disable':'Enable')
  btn(row,'•••',()=>menu(i),'Layer actions')
@@ -77,33 +111,64 @@ function properties(){
  if(!e)return
  const p=e.params
  $('#reset').onclick=()=>{e.params=layer(e.id).params;change()}
- const gradient=()=> 'linear-gradient(90deg,'+p.Shadows+','+p.Highlights+')'
- const swatch=add(propsBox,'div')
- if(e.id===6)swatch.style.cssText='height:24px;background:'+gradient()
+ const isDuotone=registry[e.id][1]==='Duotone'
+ let updatePalette=()=>{}
+ if(isDuotone){
+  add(propsBox,'h4','Duotone','color-heading')
+  add(propsBox,'p','Map dark and bright tones to two colors. Midtones blend between them.','color-help')
+  const swatch=add(propsBox,'div','','color-ramp')
+  const ends=add(propsBox,'div','','color-ends')
+  add(ends,'span','Dark tones')
+  add(ends,'span','Bright tones')
+  const palette=add(propsBox,'div','','color-palette')
+  add(palette,'span','Quick palettes')
+  const options=add(palette,'div','','color-options')
+  const names=['Black / White','Navy / Ice','Ultramarine / Pale Blue','Red / Coral','Green / Acid','Violet / Lilac']
+  const choices=inks.map(([dark,bright],i)=>{
+   const button=btn(options,'',()=>{
+    p.Shadows=dark
+    p.Highlights=bright
+    change()
+   },names[i])
+   button.setAttribute('aria-label',names[i])
+   button.style.background=`linear-gradient(115deg,${dark} 50%,${bright} 50%)`
+   return button
+  })
+  updatePalette=()=>{
+   swatch.style.background=`linear-gradient(90deg,${p.Shadows},${p.Highlights})`
+   choices.forEach((button,i)=>{
+    const [dark,bright]=inks[i]
+    button.setAttribute('aria-pressed',p.Shadows.toLowerCase()===dark&&p.Highlights.toLowerCase()===bright)
+   })
+  }
+  updatePalette()
+ }
  for(const [key,value] of Object.entries(p)){
- const label=add(propsBox,'label',key),row=add(label,'div','','row')
+ const caption=isDuotone?{Shadows:'Shadow color',Highlights:'Highlight color',Amount:'Blend with input'}[key]:key
+ const label=add(propsBox,'label',caption),row=add(label,'div','','row')
  if(key==='Direction'){
  for(const dir of ['Horizontal','Vertical'])btn(row,dir,()=>{p[key]=dir;change()}).classList.toggle('active',dir===value)
  continue
  }
- const input=add(row,'input');input.setAttribute('aria-label',key)
+ const input=add(row,'input');input.setAttribute('aria-label',caption)
  if(typeof value==='number'){
  input.type='range';input.min=['Scale','Copies'].includes(key)?1:0;input.max=({Angle:360,Copies:16,Scale:14})[key]||100;input.value=value
  const out=add(row,'output')
  const show=()=>out.value=input.value+(key==='Angle'?'°':['Copies','Scale'].includes(key)?'':'%')
  show();input.oninput=()=>{p[key]=+input.value;show();preview(true)}
+ if(isDuotone){
+  const help=add(label,'small','0% Input image · 100% Full duotone','color-help')
+  help.id='duotone-blend-help'
+  input.setAttribute('aria-describedby',help.id)
+ }
  }else{
  input.type='color';input.value=value
  const hex=add(row,'input');hex.type='text';hex.value=value;hex.maxLength=7;hex.setAttribute('aria-label',key+' HEX')
- input.oninput=()=>{hex.value=p[key]=input.value;swatch.style.background=gradient();preview(true)}
+ input.oninput=()=>{hex.value=p[key]=input.value;updatePalette();preview(true)}
  hex.onchange=()=>{if(/^#[\da-f]{6}$/i.test(hex.value)){p[key]=hex.value;change()}else hex.value=p[key]}
  }
  input.onchange=()=>{commit();preview()}
  }
- if(e.id===6)inks.forEach(([a,b],i)=>{
- const button=btn(propsBox,'',()=>{p.Shadows=a;p.Highlights=b;change()},['Black / White','Navy / Ice','Ultramarine / Pale Blue','Red / Coral','Green / Acid','Violet / Lilac'][i])
- button.className='palette';button.style.background='linear-gradient(115deg,'+a+' 50%,'+b+' 50%)'
- })
 }
 let custom=[]
 try{custom=JSON.parse(localStorage.getItem('misprint-v1')||'[]')}catch{}
