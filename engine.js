@@ -1,12 +1,12 @@
 const inks=[['#050505','#ffffff'],['#000d32','#a5deff'],['#0625cb','#e3f6ff'],['#34000d','#ff795d'],['#00261c','#caff32'],['#390380','#eacfff']]
 const registry=[
-['Exposure','Solarization',{Threshold:54,Amount:86}],
-['Grain','Dithering',{Scale:3,Contrast:55}],
-['Scanner','Slit Scan',{Distortion:32,Frequency:17,Direction:'Horizontal'}],
-['X-Ray','Radiograph',{'Edge Strength':55,Contrast:52,Glow:40}],
-['Motion','Ghost Trail',{Copies:6,Distance:45,Fade:38,Angle:0}],
-['Overprint','RGB Split',{Offset:25,Angle:0}],
-['Color','Duotone',{Shadows:inks[1][0],Highlights:inks[1][1],Amount:100}]
+['Экспозиция','Соляризация',{Threshold:54,Amount:86}],
+['Зерно','Дизеринг',{Scale:3,Contrast:55}],
+['Сканер','Сдвиг строк',{Distortion:32,Frequency:17,Direction:'Horizontal'}],
+['Рентген','Рентгенограмма',{'Edge Strength':55,Contrast:52,Glow:40}],
+['Движение','Шлейф',{Copies:6,Distance:45,Fade:38,Angle:0}],
+['Совмещение','Сдвиг RGB',{Offset:25,Angle:0}],
+['Цвет','Дуотон',{Shadows:inks[1][0],Highlights:inks[1][1],Amount:100}]
 ]
 function layer(id,...values){
  const params={...registry[id][2]}
@@ -15,10 +15,10 @@ function layer(id,...values){
 }
 const tone=i=>layer(6,...inks[i])
 const recipes=[
- ['Blue Negative',[layer(0,12,97),layer(2,5,12),layer(6,'#00105c','#b9edff')]],
- ['Xerox',[layer(1,2,72)]],['Broken Scan',[layer(2,64,77),layer(1,2,36)]],
- ['Ghost Motion',[layer(4,10,84,12,174),tone(2)]],
- ['Radiograph',[layer(3,80,61,67),tone(1)]],['Misaligned',[tone(0),layer(5,47,159)]]]
+ ['Синий негатив',[layer(0,12,97),layer(2,5,12),layer(6,'#00105c','#b9edff')]],
+ ['Ксерокс',[layer(1,2,72)]],['Сбой сканера',[layer(2,64,77),layer(1,2,36)]],
+ ['Призрачный след',[layer(4,10,84,12,174),tone(2)]],
+ ['Рентген',[layer(3,80,61,67),tone(1)]],['Сдвиг печати',[tone(0),layer(5,47,159)]]]
 function accident(seed){
  let n=seed
  const rand=m=>Math.floor(((n=Math.imul(n,1664525)+1013904223>>>0)/4294967296)*m)

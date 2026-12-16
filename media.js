@@ -37,7 +37,7 @@ function preview(fast=false){
  cancelAnimationFrame(job);clearTimeout(timer)
  job=requestAnimationFrame(()=>{
  $('#result').replaceChildren(processImage(source,state.stack,fast?600:1320))
- $('#status').textContent=source.width+' × '+source.height+' px  /  '+state.stack.filter(e=>e.on).length+' active'
+ $('#status').textContent=source.width+' × '+source.height+' пкс / Активных слоёв: '+state.stack.filter(e=>e.on).length
  })
  if(fast)timer=setTimeout(()=>preview(),180)
 }
@@ -52,20 +52,20 @@ async function openImage(file){
  if(!/^image\/(png|jpeg|webp)$/.test(file.type))throw Error()
  const img=new Image();img.src=url;await img.decode()
  if(id===version)loadImage(img,file.name.replace(/\.[^.]+$/,''))
- }catch{alert('Cannot open image. Choose a valid JPEG, PNG or WebP.')}finally{URL.revokeObjectURL(url)}
+ }catch{alert('Не удалось открыть изображение. Выберите файл JPEG, PNG или WebP.')}finally{URL.revokeObjectURL(url)}
 }
 $('#openFile').onclick=()=>$('#file').click()
 $('#file').onchange=e=>{openImage(e.target.files[0]);e.target.value=''}
 window.ondragover=e=>e.preventDefault()
 window.ondrop=e=>{e.preventDefault();openImage(e.dataTransfer.files[0])}
 $('#save').onclick=()=>{
- popup('Export')
- const format=add(panel,'select');format.setAttribute('aria-label','Format')
+ popup('Экспорт')
+ const format=add(panel,'select');format.setAttribute('aria-label','Формат файла')
  for(const v of ['PNG','JPEG'])add(format,'option',v)
  let limit=Infinity
- const download=btn(panel,'Download',async()=>{
+ const download=btn(panel,'Скачать',async()=>{
  const jpg=format.value==='JPEG'
- download.disabled=format.disabled=true;msg.textContent='Processing…'
+ download.disabled=format.disabled=true;msg.textContent='Обработка…'
  await new Promise(r=>setTimeout(r,60))
  try{
  if(limit===Infinity&&(source.width*source.height>20000000||Math.max(source.width,source.height)>16384))throw Error()
@@ -74,11 +74,11 @@ $('#save').onclick=()=>{
  const blob=await new Promise(r=>c.toBlob(r,jpg?'image/jpeg':'image/png',.95))
  if(!blob)throw Error()
  const link=document.createElement('a');link.href=URL.createObjectURL(blob);link.download=base+'_misprint.'+(jpg?'jpg':'png');link.click();setTimeout(()=>URL.revokeObjectURL(link.href),60000);modal.close()
- }catch{limit=Math.min(2048,Math.max(source.width,source.height),limit/2);msg.textContent='Export unavailable at this size. Retry with longest side '+limit+' px.'}
+ }catch{limit=Math.min(2048,Math.max(source.width,source.height),limit/2);msg.textContent='Не удалось экспортировать в этом размере. Нажмите «Скачать» ещё раз, чтобы сохранить изображение с длинной стороной до '+limit+' пкс.'}
  finally{download.disabled=format.disabled=false}
  })
- const msg=add(panel,'p',source.width+' × '+source.height+' px')
+ const msg=add(panel,'p',source.width+' × '+source.height+' пкс')
 }
 demo.onload=()=>{if(!source)loadImage(demo,'portrait');render();tab(false)}
-demo.onerror=()=>alert('Demo unavailable. Open an image to begin.')
+demo.onerror=()=>alert('Демо-изображение недоступно. Откройте свой файл, чтобы начать.')
 demo.src=portrait
