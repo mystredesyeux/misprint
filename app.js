@@ -92,7 +92,16 @@ function render(){
  }
  const name=btn(row,registry[e.id][0],()=>selectLayer(i))
  if(!e.on)name.style.opacity='.45'
- btn(row,e.on?'◉':'○',()=>{e.on=!e.on;change(i,false)},e.on?'Выключить эффект':'Включить эффект')
+ const toggle=btn(row,'',()=>{
+  const hadFocus=document.activeElement===toggle
+  e.on=!e.on
+  change(i,false)
+  if(hadFocus)listBox.children[i]?.querySelector('[role="switch"]')?.focus({preventScroll:true})
+ },e.on?'Выключить эффект':'Включить эффект')
+ toggle.className='layer-switch'
+ toggle.setAttribute('role','switch')
+ toggle.setAttribute('aria-label',`Эффект «${registry[e.id][0]}»`)
+ toggle.setAttribute('aria-checked',String(e.on))
  btn(row,'•••',()=>menu(i),'Действия со слоем')
  })
  properties();preview()
