@@ -36,6 +36,14 @@ small,output,input[type=text]{font:var(--font-ui) monospace;background:#111;padd
 #list .row{background:#242424;margin-bottom:5px;border-radius:5px;gap:0;padding:3px}
 #list .active{background:#1c306e;box-shadow:inset 3px 0 #4266ff}
 #list .row button:nth-child(2){flex:1;text-align:left;padding:0}
+#list .row button:hover{background:transparent}
+@media (hover: hover){
+ #list .row:hover{outline:1px solid #687cad;outline-offset:-1px}
+}
+@supports selector(:has(*)){
+ #list .row:has(> button:nth-child(2):focus-visible){outline:2px solid #a2b7ee;outline-offset:-2px}
+ #list .row > button:nth-child(2):focus-visible{outline:none}
+}
 #list .layer-switch{position:relative;display:grid;place-items:center;flex:0 0 48px;padding:0;min-height:36px}
 .layer-switch::before{content:"";width:36px;height:20px;border-radius:999px;background:#57575a}
 .layer-switch::after{content:"";position:absolute;top:50%;left:9px;width:14px;height:14px;transform:translateY(-50%);border-radius:50%;background:#fff}
