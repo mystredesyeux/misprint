@@ -1,15 +1,15 @@
 const inks=[['#050505','#ffffff'],['#000d32','#a5deff'],['#0625cb','#e3f6ff'],['#34000d','#ff795d'],['#00261c','#caff32'],['#390380','#eacfff']]
 const registry=[
-['Экспозиция','Соляризация',{Threshold:54,Amount:86}],
-['Зерно','Дизеринг',{Scale:3,Contrast:55}],
-['Сканер','Сдвиг строк',{Distortion:32,Frequency:17,Direction:'Horizontal'}],
-['Рентген','Рентгенограмма',{'Edge Strength':55,Contrast:52,Glow:40}],
-['Движение','Шлейф',{Copies:6,Distance:45,Fade:38,Angle:0}],
-['Совмещение','Сдвиг RGB',{Offset:25,Angle:0}],
-['Цвет','Дуотон',{Shadows:inks[1][0],Highlights:inks[1][1],Amount:100}]
+['Экспозиция',{Threshold:54,Amount:86}],
+['Зерно',{Scale:3,Contrast:55}],
+['Сканер',{Distortion:32,Frequency:17,Direction:'Horizontal'}],
+['Рентген',{'Edge Strength':55,Contrast:52,Glow:40}],
+['Движение',{Copies:6,Distance:45,Fade:38,Angle:0}],
+['Совмещение',{Offset:25,Angle:0}],
+['Цвет',{Shadows:inks[1][0],Highlights:inks[1][1],Amount:100}]
 ]
 function layer(id,...values){
- const params={...registry[id][2]}
+ const params={...registry[id][1]}
  Object.keys(params).forEach((k,i)=>params[k]=values[i]??params[k])
  return {id,params,on:true}
 }

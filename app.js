@@ -38,12 +38,9 @@ function change(index=state.index,edit=true){
 function apply(stack,seed=null){state.stack=copy(stack);state.seed=seed;modal.close();change(0,false)}
 $('#clear').onclick=()=>apply([])
 $('#randomize').onclick=()=>{const seed=crypto.getRandomValues(new Uint32Array(1))[0];apply(accident(seed),seed)}
-const categoryButtons=registry.map(([category,name],i)=>{
- const b=btn($('nav'),category,()=>openCategory(i),name)
- b.prepend(add(document.createDocumentFragment(),'b','◐ ▦ ≋ ✳ ≫ ◉ ◒'.split(' ')[i]))
- b.firstChild.setAttribute('aria-hidden','true')
- return b
-})
+const categoryButtons=registry.map(([name],i)=>
+ btn($('#effect-categories'),name,()=>openCategory(i))
+)
 function selectLayer(index){
  state.index=index
  last.index=index
@@ -69,7 +66,7 @@ function move(i,j){
  const s=state.stack;s.splice(j,0,s.splice(i,1)[0]);change(j,false)
 }
 function menu(i){
- const s=state.stack;popup(registry[s[i].id][1])
+ const s=state.stack;popup(registry[s[i].id][0])
  const action=(label,fn)=>btn(panel,label,()=>{modal.close();fn()})
  action('Дублировать',()=>{s.splice(i+1,0,copy(s[i]));change(i+1,false)})
  action('Переместить вверх',()=>move(i,i-1)).disabled=!i
@@ -82,14 +79,8 @@ function render(){
   if(i===currentCategory)button.setAttribute('aria-current','true')
   else button.removeAttribute('aria-current')
  })
- const activeButton=categoryButtons[currentCategory]
- if(activeButton){
-  const nav=$('nav'),bar=nav.getBoundingClientRect(),item=activeButton.getBoundingClientRect()
-  if(item.left<bar.left)nav.scrollLeft+=item.left-bar.left-6
-  if(item.right>bar.right)nav.scrollLeft+=item.right-bar.right+6
- }
- buttons();listBox.replaceChildren();$('small').textContent=state.stack.length
- if(!state.stack.length)add(listBox,'p','Выберите эффект в меню.')
+ buttons();listBox.replaceChildren();$('#layer-count').textContent=state.stack.length
+ if(!state.stack.length)add(listBox,'p','Выберите эффект выше.')
  state.stack.forEach((e,i)=>{
  const row=add(listBox,'div','','row'+(state.index===i?' active':''));row.dataset.index=i
  const grip=add(row,'span','⠿','grip')
@@ -99,7 +90,7 @@ function render(){
  grip.onpointercancel=()=>row.style.opacity=''
  grip.onpointerup=a=>{row.style.opacity='';const j=document.elementFromPoint(a.clientX,a.clientY)?.closest('[data-index]')?.dataset.index;if(j!=null&&+j!==i)move(i,+j)}
  }
- const name=btn(row,registry[e.id][1],()=>selectLayer(i))
+ const name=btn(row,registry[e.id][0],()=>selectLayer(i))
  if(!e.on)name.style.opacity='.45'
  btn(row,e.on?'◉':'○',()=>{e.on=!e.on;change(i,false)},e.on?'Выключить эффект':'Включить эффект')
  btn(row,'•••',()=>menu(i),'Действия со слоем')
@@ -116,13 +107,13 @@ const parameterLabels={
 const directionLabels={Horizontal:'По горизонтали',Vertical:'По вертикали'}
 function properties(){
  const e=state.stack[state.index];propsBox.replaceChildren();$('#reset').disabled=!e
+ $('#property-title').textContent=e?'Настройки · '+registry[e.id][0]:'Настройки'
  if(!e)return
  const p=e.params
  $('#reset').onclick=()=>{e.params=layer(e.id).params;change()}
  const isDuotone=Object.hasOwn(p,'Shadows')
  let updatePalette=()=>{}
  if(isDuotone){
-  add(propsBox,'h4',registry[e.id][1],'color-heading')
   add(propsBox,'p','Два цвета заменяют тёмные и светлые тона. В полутонах цвета смешиваются.','color-help')
   const swatch=add(propsBox,'div','','color-ramp')
   const ends=add(propsBox,'div','','color-ends')
@@ -165,7 +156,7 @@ function properties(){
  const show=()=>out.value=input.value+(key==='Angle'?'°':['Copies','Scale'].includes(key)?'':'%')
  show();input.oninput=()=>{p[key]=+input.value;show();preview(true)}
  if(isDuotone){
-  const help=add(label,'small','0% — без окрашивания · 100% — полный дуотон','color-help')
+  const help=add(label,'small','0% — без окрашивания · 100% — полное окрашивание','color-help')
   help.id='duotone-blend-help'
   input.setAttribute('aria-describedby',help.id)
  }
@@ -181,10 +172,10 @@ function properties(){
 let custom=[]
 try{custom=JSON.parse(localStorage.getItem('misprint-v1')||'[]')}catch{}
 function store(next){
- try{localStorage.setItem('misprint-v1',JSON.stringify(next));custom=next;library()}catch{alert('Не удалось сохранить рецепт. Хранилище браузера недоступно.')}
+ try{localStorage.setItem('misprint-v1',JSON.stringify(next));custom=next;library()}catch{alert('Не удалось сохранить набор эффектов. Хранилище браузера недоступно.')}
 }
 function library(){
- popup('Рецепты')
+ popup('Эффекты')
  const grid=add(panel,'div','','grid')
  recipes.forEach(([name,stack],i)=>{
  const b=btn(grid,'0'+(i+1)+' / '+name,()=>apply(stack))
@@ -192,13 +183,13 @@ function library(){
  })
  custom.forEach(([name,stack,seed],i)=>{
  const row=add(panel,'div','','row')
- btn(row,name,()=>apply(stack,seed));btn(row,'×',()=>store(custom.filter((_,j)=>i!==j)),'Удалить рецепт')
+ btn(row,name,()=>apply(stack,seed));btn(row,'×',()=>store(custom.filter((_,j)=>i!==j)),'Удалить набор')
  })
- btn(panel,'＋ Сохранить рецепт',()=>{const name=prompt('Название рецепта')?.trim();if(name)store([...custom,[name.slice(0,32),state.stack,state.seed]])}).disabled=!state.stack.length
+ btn(panel,'＋ Сохранить набор',()=>{const name=prompt('Название набора эффектов')?.trim();if(name)store([...custom,[name.slice(0,32),state.stack,state.seed]])}).disabled=!state.stack.length
  btn(panel,'Вернуть демо-изображение',()=>{modal.close();loadImage(demo,'portrait')})
 }
 $('#book').onclick=library
 $('#info').onclick=()=>{
  popup('MISPRINT.')
- for(const t of ['Лаборатория обработки изображений.','Ошибайся намеренно.','MISPRINT — веб-инструмент экспериментальной обработки растровых изображений. В основе лежат алгоритмы, вдохновлённые аналоговой фотографией, ошибками печати и оптическими искажениями. Все вычисления выполняются локально в браузере.','Собирайте слои эффектов, пробуйте случайные сочетания и сохраняйте удачные находки как рецепты.','Дизайн — Helen Uvarova.'])add(panel,'p',t)
+ for(const t of ['Лаборатория обработки изображений.','Ошибайся намеренно.','MISPRINT — веб-инструмент экспериментальной обработки растровых изображений. В основе лежат алгоритмы, вдохновлённые аналоговой фотографией, ошибками печати и оптическими искажениями. Все вычисления выполняются локально в браузере.','Собирайте слои эффектов, пробуйте случайные сочетания и сохраняйте свои наборы эффектов.','Дизайн — Helen Uvarova.'])add(panel,'p',t)
 }
