@@ -38,8 +38,9 @@ function change(index=state.index,edit=true){
 function apply(stack,seed=null){state.stack=copy(stack);state.seed=seed;modal.close();change(0,false)}
 $('#clear').onclick=()=>apply([])
 $('#randomize').onclick=()=>{const seed=crypto.getRandomValues(new Uint32Array(1))[0];apply(accident(seed),seed)}
-const categoryButtons=registry.map(([name],i)=>
- btn($('#effect-categories'),name,()=>openCategory(i))
+const categoryPanel=$('#effect-categories')
+const categoryButtons=registry.map(([name],id)=>
+ btn(categoryPanel,name,event=>addCategory(id,event.detail===0))
 )
 function selectLayer(index){
  state.index=index
@@ -48,19 +49,15 @@ function selectLayer(index){
  tab(true)
  listBox.children[index]?.scrollIntoView({block:'nearest'})
 }
-function openCategory(id){
- const {stack,index}=state
- if(stack[index]?.id===id){
-  tab(true)
-  return
+function addCategory(id,fromKeyboard){
+ if(state.stack.some(entry=>entry.id===id))return
+ state.stack.push(layer(id))
+ change(state.stack.length-1)
+ if(fromKeyboard){
+  const layerButton=listBox.children[state.index]?.querySelector('button')
+  const target=layerButton?.getClientRects().length?layerButton:$('#property-title')
+  target.focus({preventScroll:true})
  }
- const existing=stack.findIndex(entry=>entry.id===id)
- if(existing>=0){
-  selectLayer(existing)
-  return
- }
- stack.push(layer(id))
- change(stack.length-1)
 }
 function move(i,j){
  const s=state.stack;s.splice(j,0,s.splice(i,1)[0]);change(j,false)
@@ -74,11 +71,11 @@ function menu(i){
  action('Удалить',()=>{s.splice(i,1);change(i,false)})
 }
 function render(){
- const currentCategory=state.stack[state.index]?.id
+ const usedCategories=new Set(state.stack.map(entry=>entry.id))
  categoryButtons.forEach((button,i)=>{
-  if(i===currentCategory)button.setAttribute('aria-current','true')
-  else button.removeAttribute('aria-current')
+  button.hidden=usedCategories.has(i)
  })
+ categoryPanel.hidden=categoryButtons.every(button=>button.hidden)
  buttons();listBox.replaceChildren();$('#layer-count').textContent=state.stack.length
  if(!state.stack.length)add(listBox,'p','Выберите эффект выше.')
  state.stack.forEach((e,i)=>{

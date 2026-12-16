@@ -18,8 +18,8 @@ button:hover{background:#353535}button:disabled{opacity:.35;cursor:default}
 h3{font-size:var(--font-ui);text-transform:uppercase;letter-spacing:.65px}
 .row button:hover,h3 button:hover{background:#ffffff14}
 #effect-categories{display:flex;flex-wrap:wrap;gap:5px;padding:8px 12px;flex:none;border-bottom:1px solid #333}
+#effect-categories[hidden]{display:none}
 #effect-categories button{min-height:32px;padding:0 8px}
-#effect-categories button[aria-current=true]{background:#3155ff;border-color:#3155ff;color:white}
 main,section,#stage,aside,article{display:flex;min-height:0;min-width:0;flex:1}
 section,aside,article{flex-direction:column}#stage{background:#090909;overflow:hidden;position:relative;touch-action:none}
 #frame,#original,#divider{position:absolute;inset:0 auto auto 0}
