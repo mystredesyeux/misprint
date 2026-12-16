@@ -1,8 +1,9 @@
 <!doctype html><html lang=ru><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><title>MISPRINT. — Лаборатория обработки изображений</title>
-<link rel=stylesheet href="style.css?v=20261216-inter">
+<link rel=stylesheet href="style.css?v=20261216-aligned">
 <header><strong>MISPRINT.</strong><button id=openFile>＋ Открыть</button><input hidden type=file id=file accept="image/jpeg,image/png,image/webp">
 <div class=row><button id=undo title="Отменить" aria-label="Отменить">←</button><button id=redo title="Повторить" aria-label="Повторить">→</button></div>
-<button id=book>Эффекты</button><button class=blue id=randomize>Рандом</button><button id=save>Экспорт</button><button id=info title="О проекте" aria-label="О проекте"><span aria-hidden="true">i</span></button></header>
+<div class="header-actions" role="group" aria-label="Действия с изображением">
+<button id=book>Эффекты</button><button class=blue id=randomize>Рандом</button><button id=save>Экспорт</button><button id=info title="О проекте" aria-label="О проекте"><span aria-hidden="true">i</span></button></div></header>
 <main><section><div id=stage><div id=frame><div id=result></div><div id=original></div><div id=divider hidden><button aria-label="Граница сравнения" role=slider aria-valuemin=0 aria-valuemax=100>‹ ›</button></div></div></div>
 <footer><button id=fit>По размеру фрейма</button><button id=less title="Уменьшить масштаб">−</button><span id=scale></span><button id=more title="Увеличить масштаб">+</button><button id=compare>◧ До / После</button><span id=status></span></footer></section>
 <aside><div id=tabs><button>Слои</button><button>Настройки</button></div><article><h3>Слои эффектов <small id=layer-count></small><button id=clear>Сбросить всё</button></h3>
